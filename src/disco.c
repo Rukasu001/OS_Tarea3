@@ -62,3 +62,11 @@ void agregar_archivo(Disco *d, Archivo a) {
     d->archivos[d->n_archivos] = a;
     d->n_archivos++;
 }
+
+void quitar_archivo(Disco *d, int pos) {
+    // mover los archivos que estan despues una posicion hacia atras
+    for (int i = pos; i < d->n_archivos - 1; ++i) {
+        d->archivos[i] = d->archivos[i + 1];
+    }
+    d->n_archivos--;
+}

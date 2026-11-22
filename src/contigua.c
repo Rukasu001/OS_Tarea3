@@ -10,7 +10,8 @@ int asignar_contigua(Disco *d, Archivo *a) {
     }
 
     // algoritmo utilizado: worst-fit
-    // la unica razon por la cual elegimos worst-fit es "why not?"
+    // se usa el espacio libre mas grande, asi lo que sobra queda como un espacio grande
+    // que todavia sirve para otros archivos (en vez de dejar espacios chicos)
 
     int mejor_inicio = -1; // donde empieza el espacio mas grande visto
     int mejor_largo = 0; // cuanto mide dicho bloque
@@ -45,4 +46,18 @@ int asignar_contigua(Disco *d, Archivo *a) {
     a->n_bloques = n;
     d->bloques_libres -= n;
     return OK;
+}
+
+void liberar_contigua(Disco *d, Archivo *a) {
+    // los bloques del archivo van desde inicio hasta inicio + n_bloques
+    for (int i = a->inicio; i < a->inicio + a->n_bloques; ++i) {
+        d->dueno[i] = LIBRE;
+    }
+    d->bloques_libres += a->n_bloques;
+}
+
+int acceder_contigua(Disco *d, Archivo *a, long pos_logica, int *bloque_fisico) {
+    int bloque_logico = pos_logica / d->tam_bloque; // en que bloque del archivo esta el byte
+    *bloque_fisico = a->inicio + bloque_logico; // los bloques estan seguidos, se calcula directo
+    return 1; // solo se lee el bloque buscado
 }

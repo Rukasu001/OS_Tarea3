@@ -3,6 +3,11 @@
 
 #define LIBRE -1
 
+// mecanismos de asignacion
+#define CONTIGUA 1
+#define ENLAZADA 2
+#define INDEXADA 3
+
 // codigos de error al asignar
 #define OK 0
 #define ERR_SIN_ESPACIO -1
@@ -38,7 +43,16 @@ void imprimir_disco(Disco *d);
 // agregar archivo a la lista de archivos
 void agregar_archivo(Disco *d, Archivo a);
 
+// quitar archivo de la lista de archivos (posicion en la tabla)
+void quitar_archivo(Disco *d, int pos);
+
 // asignacion contigua
 int asignar_contigua(Disco *d, Archivo *a);
+
+// liberar bloques de un archivo contiguo
+void liberar_contigua(Disco *d, Archivo *a);
+
+// buscar el bloque fisico de una posicion logica, retorna cantidad de accesos
+int acceder_contigua(Disco *d, Archivo *a, long pos_logica, int *bloque_fisico);
 
 #endif
