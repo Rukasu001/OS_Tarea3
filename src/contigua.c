@@ -10,8 +10,7 @@ int asignar_contigua(Disco *d, Archivo *a) {
     }
 
     // algoritmo utilizado: worst-fit
-    // se usa el espacio libre mas grande, asi lo que sobra queda como un espacio grande
-    // que todavia sirve para otros archivos (en vez de dejar espacios chicos)
+    // deja espacios sobrantes grandes que sirven para otros archivos
 
     int mejor_inicio = -1; // donde empieza el espacio mas grande visto
     int mejor_largo = 0; // cuanto mide dicho bloque

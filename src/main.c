@@ -18,26 +18,26 @@ int main() {
     printf("Mecanismo de asignación (1 = contigua, 2 = enlazada, 3 = indexada): ");
     scanf("%d", &mecanismo);
 
-    // revisar que los datos tengan sentido antes de empezar
+    // validar datos
     if (mb <= 0 || kb <= 0) {
         printf("Error: el disco y el bloque deben ser mayores a 0\n");
         return 1;
     }
     if (kb > mb * 1024) {
-        printf("Error: el bloque no puede ser mas grande que el disco\n");
+        printf("Error: el bloque no puede ser más grande que el disco\n");
         return 1;
     }
     if (min_kb <= 0 || max_kb < min_kb) {
-        printf("Error: el rango de archivos no es valido (minimo > 0 y maximo >= minimo)\n");
+        printf("Error: el rango de archivos no es válido (mínimo > 0 y máximo >= mínimo)\n");
         return 1;
     }
     if (mecanismo < CONTIGUA || mecanismo > INDEXADA) {
         printf("Error: el mecanismo debe ser 1, 2 o 3\n");
         return 1;
     }
-    // por ahora solo esta lista la contigua
-    if (mecanismo != CONTIGUA) {
-        printf("Mecanismo todavia no implementado\n");
+    // por ahora estan listas contigua y enlazada
+    if (mecanismo == INDEXADA) {
+        printf("Mecanismo todavía no implementado\n");
         return 1;
     }
 
@@ -61,7 +61,11 @@ int main() {
             siguiente_id++;
             a.tam_bytes = (long)(min_kb + rand() % (max_kb - min_kb + 1)) * 1024;
 
-            resultado = asignar_contigua(d, &a);
+            if (mecanismo == CONTIGUA) {
+                resultado = asignar_contigua(d, &a);
+            } else {
+                resultado = asignar_enlazada(d, &a);
+            }
 
             if (resultado == OK) {
                 agregar_archivo(d, a);
@@ -78,14 +82,18 @@ int main() {
             }
         }
 
-        // desde los 30 segundos, cada 5 segundos se elimina un archivo y se accede a otro
+        // desde los 30 segundos, cada 5 segundos eliminar y acceder
         if (resultado == OK && t >= 30 && t % 5 == 0) {
 
             // eliminar un archivo al azar
             if (d->n_archivos > 0) {
                 int pos = rand() % d->n_archivos; // posicion en la tabla
                 Archivo a = d->archivos[pos];
-                liberar_contigua(d, &a);
+                if (mecanismo == CONTIGUA) {
+                    liberar_contigua(d, &a);
+                } else {
+                    liberar_enlazada(d, &a);
+                }
                 quitar_archivo(d, pos);
                 eliminados++;
                 printf("[t=%ds] Eliminado archivo %d: se liberan %d bloques desde el %d\n",
@@ -98,10 +106,17 @@ int main() {
                 int pos = rand() % d->n_archivos;
                 Archivo *a = &d->archivos[pos];
                 long pos_logica = rand() % a->tam_bytes; // byte dentro del archivo
-                int bloque_logico = pos_logica / d->tam_bloque;
                 int bloque_fisico;
-                int accesos = acceder_contigua(d, a, pos_logica, &bloque_fisico);
-                printf("[t=%ds] Acceso archivo %d, byte %ld -> bloque logico %d -> bloque fisico %d (%d accesos)\n",
+                int accesos;
+                int bloque_logico;
+                if (mecanismo == CONTIGUA) {
+                    bloque_logico = pos_logica / d->tam_bloque;
+                    accesos = acceder_contigua(d, a, pos_logica, &bloque_fisico);
+                } else {
+                    bloque_logico = pos_logica / (d->tam_bloque - TAM_PUNTERO); // bloque sin el puntero
+                    accesos = acceder_enlazada(d, a, pos_logica, &bloque_fisico);
+                }
+                printf("[t=%ds] Acceso archivo %d, byte %ld -> bloque lógico %d -> bloque físico %d (%d accesos)\n",
                        t, a->id, pos_logica, bloque_logico, bloque_fisico, accesos);
             }
         }

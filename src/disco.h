@@ -2,6 +2,8 @@
 #define DISCO_H
 
 #define LIBRE -1
+#define FIN -1 // ultimo bloque en enlazada
+#define TAM_PUNTERO 4 // bytes del puntero en enlazada
 
 // mecanismos de asignacion
 #define CONTIGUA 1
@@ -25,6 +27,7 @@ typedef struct {
     int tam_bloque; // bytes
     int bloques_libres; // contador de bloques libres
     int *dueno;
+    int *siguiente; // bloque que sigue a cada bloque (enlazada)
 
     Archivo *archivos; // archivos existentes
     int n_archivos; // numero de archivos
@@ -54,5 +57,14 @@ void liberar_contigua(Disco *d, Archivo *a);
 
 // buscar el bloque fisico de una posicion logica, retorna cantidad de accesos
 int acceder_contigua(Disco *d, Archivo *a, long pos_logica, int *bloque_fisico);
+
+// asignacion enlazada
+int asignar_enlazada(Disco *d, Archivo *a);
+
+// liberar bloques de un archivo enlazado recorriendo la cadena
+void liberar_enlazada(Disco *d, Archivo *a);
+
+// buscar el bloque fisico recorriendo la cadena, retorna cantidad de accesos
+int acceder_enlazada(Disco *d, Archivo *a, long pos_logica, int *bloque_fisico);
 
 #endif

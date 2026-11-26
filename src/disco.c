@@ -10,8 +10,11 @@ Disco *disco_crear(int tam_mb, int tam_bloque_kb) {
     d->n_bloques = (tam_mb * 1024) / tam_bloque_kb; // calculo de bloques
     d->dueno = malloc(d->n_bloques * sizeof(int)); // reservar memoria para arreglo dueno[] de cada bloque   
 
+    d->siguiente = malloc(d->n_bloques * sizeof(int)); // punteros para enlazada
+
     for (int i=0; i < d->n_bloques; ++i) {
         d->dueno[i] = LIBRE; // todos los bloques estan libres
+        d->siguiente[i] = FIN; // ningun bloque apunta a otro todavia
     }
 
     d->bloques_libres = d->n_bloques; // al inicio todo esta libre
@@ -27,6 +30,7 @@ Disco *disco_crear(int tam_mb, int tam_bloque_kb) {
 // liberar memoria ocupada por disco
 void disco_destruir(Disco *d) {
     free(d->dueno);
+    free(d->siguiente);
     free(d->archivos);
     free(d);
 }
