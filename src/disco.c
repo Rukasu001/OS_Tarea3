@@ -29,6 +29,10 @@ Disco *disco_crear(int tam_mb, int tam_bloque_kb) {
 
 // liberar memoria ocupada por disco
 void disco_destruir(Disco *d) {
+    // liberar las listas de bloques de los archivos indexados que quedaron
+    for (int i = 0; i < d->n_archivos; ++i) {
+        free(d->archivos[i].bloques);
+    }
     free(d->dueno);
     free(d->siguiente);
     free(d->archivos);

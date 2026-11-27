@@ -20,6 +20,8 @@ typedef struct {
     long tam_bytes; // tamano en bytes
     int inicio; // primer bloque
     int n_bloques; // cantidad de bloques que ocupa
+    int indice; // bloque indice (indexada)
+    int *bloques; // lo que guarda el bloque indice: los bloques de datos en orden
 } Archivo;
 
 typedef struct {
@@ -66,5 +68,14 @@ void liberar_enlazada(Disco *d, Archivo *a);
 
 // buscar el bloque fisico recorriendo la cadena, retorna cantidad de accesos
 int acceder_enlazada(Disco *d, Archivo *a, long pos_logica, int *bloque_fisico);
+
+// asignacion indexada
+int asignar_indexada(Disco *d, Archivo *a);
+
+// liberar bloque indice y bloques de datos
+void liberar_indexada(Disco *d, Archivo *a);
+
+// buscar el bloque fisico en el bloque indice, retorna cantidad de accesos
+int acceder_indexada(Disco *d, Archivo *a, long pos_logica, int *bloque_fisico);
 
 #endif

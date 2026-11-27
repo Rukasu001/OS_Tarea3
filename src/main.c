@@ -35,10 +35,13 @@ int main() {
         printf("Error: el mecanismo debe ser 1, 2 o 3\n");
         return 1;
     }
-    // por ahora estan listas contigua y enlazada
+    // en indexada el archivo tiene que caber en un solo bloque indice
     if (mecanismo == INDEXADA) {
-        printf("Mecanismo todavía no implementado\n");
-        return 1;
+        long punteros = (kb * 1024) / TAM_PUNTERO; // cuantos bloques puede anotar el indice
+        if ((long)max_kb > punteros * kb) {
+            printf("Error: en indexada el archivo máximo es %ld KB con bloques de %d KB\n", punteros * kb, kb);
+            return 1;
+        }
     }
 
     srand(time(NULL)); // seed para numeros aleatorios
@@ -60,18 +63,26 @@ int main() {
             a.id = siguiente_id;
             siguiente_id++;
             a.tam_bytes = (long)(min_kb + rand() % (max_kb - min_kb + 1)) * 1024;
+            a.bloques = NULL; // solo se usa en indexada
 
             if (mecanismo == CONTIGUA) {
                 resultado = asignar_contigua(d, &a);
-            } else {
+            } else if (mecanismo == ENLAZADA) {
                 resultado = asignar_enlazada(d, &a);
+            } else {
+                resultado = asignar_indexada(d, &a);
             }
 
             if (resultado == OK) {
                 agregar_archivo(d, a);
                 creados++;
-                printf("[t=%ds] Archivo %d: %ld KB, %d bloques desde el %d\n",
-                       t, a.id, a.tam_bytes / 1024, a.n_bloques, a.inicio);
+                if (mecanismo == INDEXADA) {
+                    printf("[t=%ds] Archivo %d: %ld KB, %d bloques con índice en el %d\n",
+                           t, a.id, a.tam_bytes / 1024, a.n_bloques, a.indice);
+                } else {
+                    printf("[t=%ds] Archivo %d: %ld KB, %d bloques desde el %d\n",
+                           t, a.id, a.tam_bytes / 1024, a.n_bloques, a.inicio);
+                }
                 imprimir_disco(d);
             } else if (resultado == ERR_SIN_ESPACIO) {
                 printf("[t=%ds] Archivo %d (%ld KB) no cabe: sin espacio\n",
@@ -91,13 +102,15 @@ int main() {
                 Archivo a = d->archivos[pos];
                 if (mecanismo == CONTIGUA) {
                     liberar_contigua(d, &a);
-                } else {
+                } else if (mecanismo == ENLAZADA) {
                     liberar_enlazada(d, &a);
+                } else {
+                    liberar_indexada(d, &a);
                 }
                 quitar_archivo(d, pos);
                 eliminados++;
-                printf("[t=%ds] Eliminado archivo %d: se liberan %d bloques desde el %d\n",
-                       t, a.id, a.n_bloques, a.inicio);
+                printf("[t=%ds] Eliminado archivo %d: se liberan %d bloques\n",
+                       t, a.id, a.n_bloques);
                 imprimir_disco(d);
             }
 
@@ -112,9 +125,12 @@ int main() {
                 if (mecanismo == CONTIGUA) {
                     bloque_logico = pos_logica / d->tam_bloque;
                     accesos = acceder_contigua(d, a, pos_logica, &bloque_fisico);
-                } else {
+                } else if (mecanismo == ENLAZADA) {
                     bloque_logico = pos_logica / (d->tam_bloque - TAM_PUNTERO); // bloque sin el puntero
                     accesos = acceder_enlazada(d, a, pos_logica, &bloque_fisico);
+                } else {
+                    bloque_logico = pos_logica / d->tam_bloque;
+                    accesos = acceder_indexada(d, a, pos_logica, &bloque_fisico);
                 }
                 printf("[t=%ds] Acceso archivo %d, byte %ld -> bloque lógico %d -> bloque físico %d (%d accesos)\n",
                        t, a->id, pos_logica, bloque_logico, bloque_fisico, accesos);
