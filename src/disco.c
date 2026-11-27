@@ -78,3 +78,26 @@ void quitar_archivo(Disco *d, int pos) {
     }
     d->n_archivos--;
 }
+int mayor_espacio_libre(Disco *d) {
+    int mayor = 0;
+    int largo = 0; // espacio libre que se esta recorriendo
+    for (int i = 0; i < d->n_bloques; ++i) {
+        if (d->dueno[i] == LIBRE) {
+            largo++;
+            if (largo > mayor) {
+                mayor = largo;
+            }
+        } else {
+            largo = 0;
+        }
+    }
+    return mayor;
+}
+
+double fragmentacion_externa(Disco *d) {
+    if (d->bloques_libres == 0) {
+        return 0; // no hay espacio libre que este fragmentado
+    }
+    // porcentaje de espacio libre que no esta en el espacio mas grande
+    return (1.0 - (double)mayor_espacio_libre(d) / d->bloques_libres) * 100;
+}

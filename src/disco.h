@@ -51,6 +51,12 @@ void agregar_archivo(Disco *d, Archivo a);
 // quitar archivo de la lista de archivos (posicion en la tabla)
 void quitar_archivo(Disco *d, int pos);
 
+// cantidad de bloques del espacio libre seguido mas grande
+int mayor_espacio_libre(Disco *d);
+
+// porcentaje de fragmentacion externa del disco
+double fragmentacion_externa(Disco *d);
+
 // asignacion contigua
 int asignar_contigua(Disco *d, Archivo *a);
 

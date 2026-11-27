@@ -53,6 +53,10 @@ int main() {
     int resultado = OK;
     int creados = 0; // archivos que si se pudieron guardar
     int eliminados = 0;
+    long total_accesos = 0; // para el promedio de accesos
+    int n_accesos = 0;
+    double suma_frag = 0; // para el promedio de fragmentacion
+    int n_frag = 0;
 
     for(int t = 1; resultado == OK; t++) {
         sleep(1);
@@ -134,11 +138,37 @@ int main() {
                 }
                 printf("[t=%ds] Acceso archivo %d, byte %ld -> bloque lógico %d -> bloque físico %d (%d accesos)\n",
                        t, a->id, pos_logica, bloque_logico, bloque_fisico, accesos);
+                total_accesos += accesos;
+                n_accesos++;
             }
+
+            // registro de fragmentacion externa
+            double frag = fragmentacion_externa(d);
+            suma_frag += frag;
+            n_frag++;
+            printf("[t=%ds] Fragmentación externa: %.2f%% (%d bloques libres, mayor espacio libre de %d bloques)\n",
+                   t, frag, d->bloques_libres, mayor_espacio_libre(d));
         }
     }
 
-    printf("Fin de simulación. Archivos creados: %d, eliminados: %d\n", creados, eliminados);
+    // estadisticas finales
+    int usados = d->n_bloques - d->bloques_libres;
+    printf("\n===== Fin de simulación =====\n");
+    printf("Bloques usados: %d de %d (%.2f%% del disco)\n",
+           usados, d->n_bloques, (double)usados / d->n_bloques * 100);
+    printf("Archivos creados: %d\n", creados);
+    printf("Archivos eliminados: %d\n", eliminados);
+    printf("Archivos en el disco al final: %d\n", d->n_archivos);
+    printf("Fragmentación externa final: %.2f%%\n", fragmentacion_externa(d));
+    if (n_frag > 0) {
+        printf("Fragmentación externa promedio: %.2f%%\n", suma_frag / n_frag);
+    }
+    if (n_accesos > 0) {
+        printf("Promedio de accesos para encontrar un bloque: %.2f (%d búsquedas)\n",
+               (double)total_accesos / n_accesos, n_accesos);
+    } else {
+        printf("No se alcanzó a hacer ningún acceso\n");
+    }
     disco_destruir(d);
     return 0;
 }
