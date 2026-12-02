@@ -6,7 +6,7 @@
 #include "disco.h"
 
 int main() {
-    int mb, kb, min_kb, max_kb, mecanismo;
+    int mb = 0, kb = 0, min_kb = 0, max_kb = 0, mecanismo = 0;
     printf("Tamaño del disco (MB): ");
     scanf("%d", &mb);
     printf("Tamaño del bloque (KB): ");
